@@ -32,15 +32,17 @@
 #include <random>
 #include <fstream>
 
+using scalar = float;
+using Vec3   = cuBQL::vec_t<scalar,3>;
+using Box3   = cuBQL::box_t<scalar,3>;
+using Bvh3   = cuBQL::BinaryBVH<scalar,3>;
+using Triangle = cuBQL::triangle_t<scalar>;
+
 using cuBQL::vec3i;
-using cuBQL::vec3f;
-using cuBQL::box3f;
-using cuBQL::bvh3f;
 using cuBQL::divRoundUp;
 using cuBQL::prettyNumber;
 using cuBQL::prettyDouble;
 using cuBQL::getCurrentTime;
-using cuBQL::Triangle;
 
 /*! helper function that allocates managed memory, and cheks for errors */
 template<typename T>
@@ -52,13 +54,13 @@ T *allocManaged(int N)
 }
 
 /*! generate boxes (required for bvh builder) from prim type 'index line triangles' */
-__global__ void generateBoxes(box3f *boxForBuilder,
+__global__ void generateBoxes(Box3 *boxForBuilder,
                               const Triangle *triangles,
                               int numTriangles)
 {
   int tid = threadIdx.x+blockIdx.x*blockDim.x;
   if (tid >= numTriangles) return;
-  
+
   auto triangle = triangles[tid];
   boxForBuilder[tid] = triangle.bounds();
 }
@@ -66,20 +68,20 @@ __global__ void generateBoxes(box3f *boxForBuilder,
 
 /*! the actual sample query: generates points in a gridDim^3 grid of points, then for each such grid point perform a query */
 __global__
-void runQueries(bvh3f           trianglesBVH,
+void runQueries(Bvh3            trianglesBVH,
                 const Triangle *triangles,
-                box3f           worldBounds,
+                Box3            worldBounds,
                 int             numQueries)
 {
   int tid = threadIdx.x+blockIdx.x*blockDim.x;
   if (tid >= numQueries) return;
 
   // compute a point on the diagonal of the world bounding box
-  float t = tid / (numQueries-1.f);
-  t = -.2f + t * 1.4f;
-  
-  vec3f queryPoint = worldBounds.lerp(vec3f(t));
-  
+  scalar t = scalar(tid) / scalar(numQueries - 1);
+  t = scalar(-0.2) + t * scalar(1.4);
+
+  Vec3 queryPoint = worldBounds.lerp(Vec3(t));
+
   cuBQL::triangles::CPAT cpat;
 
   cpat.runQuery(triangles,
@@ -95,7 +97,7 @@ void runQueries(bvh3f           trianglesBVH,
          cpat.P.x,
          cpat.P.y,
          cpat.P.z,
-         sqrtf(cpat.sqrDist));
+         sqrt(cpat.sqrDist));
 }
 
 
@@ -109,7 +111,7 @@ int main(int ac, const char **av)
     if(ac == 3)
     numQueries = atoi(av[2]);
   }
-  
+
   // ------------------------------------------------------------------
   // step 1: load triangle mesh
   // ------------------------------------------------------------------
@@ -119,39 +121,39 @@ int main(int ac, const char **av)
   int numTriangles = (int)h_triangles.size();
   std::cout << "loaded OBJ file, got " << prettyNumber(numTriangles)
             << " triangles" << std::endl;
-  box3f worldBounds;
+  Box3 worldBounds;
   for (auto tri : h_triangles)
     worldBounds.extend(tri.bounds());
   std::cout << "world bounding box of triangles is " << worldBounds
             << std::endl;
-  
+
   // upload to the device:
   Triangle *d_triangles = 0;
   CUBQL_CUDA_CALL(Malloc((void**)&d_triangles,numTriangles*sizeof(Triangle)));
   CUBQL_CUDA_CALL(Memcpy(d_triangles,h_triangles.data(),
                          numTriangles*sizeof(Triangle),cudaMemcpyDefault));
-  
+
   // ------------------------------------------------------------------
   // step 2) build BVH over those triangles, so we can do queries on
   // them
   // ------------------------------------------------------------------
-  
-  bvh3f trianglesBVH;
+
+  Bvh3 trianglesBVH;
   float buildTimeMs = 0.f;
   {
     cudaEvent_t buildStart, buildStop;
     CUBQL_CUDA_CALL(EventCreate(&buildStart));
     CUBQL_CUDA_CALL(EventCreate(&buildStop));
     CUBQL_CUDA_CALL(EventRecord(buildStart));
-    
+
     // allocate memory for bounding boxes (to build BVH over)
-    box3f *d_boxes = 0;
-    CUBQL_CUDA_CALL(Malloc((void**)&d_boxes,numTriangles*sizeof(box3f)));
-    
-    // run cuda kernel that generates a bounding box for each point 
+    Box3 *d_boxes = 0;
+    CUBQL_CUDA_CALL(Malloc((void**)&d_boxes,numTriangles*sizeof(Box3)));
+
+    // run cuda kernel that generates a bounding box for each point
     generateBoxes<<<divRoundUp(numTriangles,1024),1024>>>
       (d_boxes,d_triangles,numTriangles);
-    
+
     // ... aaaand build the BVH
     cuBQL::gpuBuilder(trianglesBVH,d_boxes,numTriangles,cuBQL::BuildConfig());
     CUBQL_CUDA_CALL(EventRecord(buildStop));
@@ -173,8 +175,8 @@ int main(int ac, const char **av)
   // points on the diagonal, and just print the results on the terminal
   // 第 3 步：运行一个示例查询 - 该查询会在对角线上生成查询点，然后将结果直接打印到终端上
   // ------------------------------------------------------------------
-  
-  float *sqrDist = allocManaged<float>(numQueries);
+
+  scalar *sqrDist = allocManaged<scalar>(numQueries);
 
   cudaEvent_t queryStart, queryStop;
   CUBQL_CUDA_CALL(EventCreate(&queryStart));
