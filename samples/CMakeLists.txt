@@ -20,6 +20,8 @@ add_subdirectory(s01_closestPoint_points_gpu)
 # float3 points
 # ==================================================================
 if (CUBQL_HAVE_CUDA)
+  find_package(fmt REQUIRED)
+
   add_executable(sample02_distanceToTriangleMesh
     s02_distanceToTriangleMesh/distanceToTriangleMesh.cu
     )
@@ -28,6 +30,7 @@ if (CUBQL_HAVE_CUDA)
     # cuBQL_cuda_float3
     # common samples stuff
     cuBQL_samples_common
+    fmt::fmt
     )
 endif()
 

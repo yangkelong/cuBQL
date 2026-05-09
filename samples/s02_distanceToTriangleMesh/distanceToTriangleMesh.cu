@@ -25,6 +25,9 @@
 #include "cuBQL/queries/triangleData/closestPointOnAnyTriangle.h"
 #include "samples/common/loadOBJ.h"
 
+// fmt:
+#include <fmt/core.h>
+
 // std:
 #include <random>
 #include <fstream>
@@ -82,7 +85,7 @@ void runQueries(bvh3f           trianglesBVH,
   cpat.runQuery(triangles,
                 trianglesBVH,
                 queryPoint);
-
+  return;
   printf("[%i] closest surface point to point (%f %f %f) is on triangle %i, at (%f %f %f), and %f units away\n",
          tid,
          queryPoint.x,
@@ -99,8 +102,13 @@ void runQueries(bvh3f           trianglesBVH,
 int main(int ac, const char **av)
 {
   const char *inFileName = "../samples/bunny.obj";
-  if (ac != 1)
+  int numQueries = 1<<21;  // 1<<20 1M 查询
+
+  if (ac != 1){
     inFileName = av[1];
+    if(ac == 3)
+    numQueries = atoi(av[2]);
+  }
   
   // ------------------------------------------------------------------
   // step 1: load triangle mesh
@@ -129,7 +137,12 @@ int main(int ac, const char **av)
   // ------------------------------------------------------------------
   
   bvh3f trianglesBVH;
+  float buildTimeMs = 0.f;
   {
+    cudaEvent_t buildStart, buildStop;
+    CUBQL_CUDA_CALL(EventCreate(&buildStart));
+    CUBQL_CUDA_CALL(EventCreate(&buildStop));
+    CUBQL_CUDA_CALL(EventRecord(buildStart));
     
     // allocate memory for bounding boxes (to build BVH over)
     box3f *d_boxes = 0;
@@ -141,11 +154,18 @@ int main(int ac, const char **av)
     
     // ... aaaand build the BVH
     cuBQL::gpuBuilder(trianglesBVH,d_boxes,numTriangles,cuBQL::BuildConfig());
+    CUBQL_CUDA_CALL(EventRecord(buildStop));
+    CUBQL_CUDA_CALL(EventSynchronize(buildStop));
+    CUBQL_CUDA_CALL(EventElapsedTime(&buildTimeMs,buildStart,buildStop));
+    CUBQL_CUDA_CALL(EventDestroy(buildStart));
+    CUBQL_CUDA_CALL(EventDestroy(buildStop));
+
     // free the boxes - we could actually re-use that memory below, but
     // let's just do this cleanly here.
     CUBQL_CUDA_CALL(Free(d_boxes));
     std::cout << "done building BVH over " << prettyNumber(numTriangles)
               << " triangles" << std::endl;
+    fmt::print("BVH build time: {:.3f} ms\n", buildTimeMs);
   }
 
   // ------------------------------------------------------------------
@@ -154,12 +174,23 @@ int main(int ac, const char **av)
   // 第 3 步：运行一个示例查询 - 该查询会在对角线上生成查询点，然后将结果直接打印到终端上
   // ------------------------------------------------------------------
   
-  // int numQueries = 16;
-  int numQueries = 16;
   float *sqrDist = allocManaged<float>(numQueries);
+
+  cudaEvent_t queryStart, queryStop;
+  CUBQL_CUDA_CALL(EventCreate(&queryStart));
+  CUBQL_CUDA_CALL(EventCreate(&queryStop));
+  CUBQL_CUDA_CALL(EventRecord(queryStart));
   runQueries<<<divRoundUp(numQueries,128),128>>>
     (trianglesBVH,d_triangles,worldBounds,numQueries);
+  CUBQL_CUDA_CALL(EventRecord(queryStop));
+  CUBQL_CUDA_CALL(EventSynchronize(queryStop));
+  float queryTimeMs = 0.f;
+  CUBQL_CUDA_CALL(EventElapsedTime(&queryTimeMs,queryStart,queryStop));
+  CUBQL_CUDA_CALL(EventDestroy(queryStart));
+  CUBQL_CUDA_CALL(EventDestroy(queryStop));
   CUBQL_CUDA_SYNC_CHECK();
+
+  fmt::print("Query time ({} queries): {:.3f} ms\n", numQueries, queryTimeMs);
 
   CUBQL_CUDA_CALL(Free(d_triangles));
   cuBQL::cuda::free(trianglesBVH);
