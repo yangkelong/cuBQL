@@ -150,10 +150,11 @@ int main(int ac, const char **av)
 
   // ------------------------------------------------------------------
   // step 3: run some sample query - this query will generate query
-  // points on the diagonal, and just print the results on the
-  // terminal
+  // points on the diagonal, and just print the results on the terminal
+  // 第 3 步：运行一个示例查询 - 该查询会在对角线上生成查询点，然后将结果直接打印到终端上
   // ------------------------------------------------------------------
   
+  // int numQueries = 16;
   int numQueries = 16;
   float *sqrDist = allocManaged<float>(numQueries);
   runQueries<<<divRoundUp(numQueries,128),128>>>

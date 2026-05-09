@@ -25,7 +25,7 @@ if (CUBQL_HAVE_CUDA)
     )
   target_link_libraries(sample02_distanceToTriangleMesh
     # the cuda-side builders for float3 data
-    cuBQL_cuda_float3
+    # cuBQL_cuda_float3
     # common samples stuff
     cuBQL_samples_common
     )
