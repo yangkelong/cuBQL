@@ -36,6 +36,7 @@ namespace cuBQL {
   };
 
   using Triangle = triangle_t<float>;
+  using TriangleD = triangle_t<double>;
 
   /*! a typical triangle mesh, with array of vertices and
       indices. This class will NOT do any allocation/deallocation, not

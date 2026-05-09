@@ -46,6 +46,12 @@ namespace cuBQL {
                     const cuBQL::bvh3f        bvh,
                     const cuBQL::vec3f        queryPoint,
                     float maxQueryRadius = CUBQL_INF);
+
+      inline __cubql_both
+      void runQuery(const cuBQL::TriangleD    *triangles,
+                    const cuBQL::bvh3d        bvh,
+                    const cuBQL::vec3d        queryPoint,
+                    double maxQueryRadius = CUBQL_INF);
       
     };
 
@@ -87,6 +93,36 @@ namespace cuBQL {
          /* initial maximum search radius */maxQueryRadiusDistance
          );
     }
+
+    // inline __cubql_both
+    // void CPAT::runQuery(const cuBQL::TriangleD *triangles,
+    //                     const cuBQL::bvh3d     bvh,
+    //                     const cuBQL::vec3d     queryPoint,
+    //                     double                 maxQueryRadius)
+    // {
+    //   triangleIdx = -1;
+    //   sqrDist     = maxQueryRadius*maxQueryRadius;
+    //   auto perPrimitiveCode
+    //     = [bvh,triangles,queryPoint,this]
+    //     (uint32_t triangleIdx)->double
+    //     {
+    //       const TriangleD triangle = triangles[triangleIdx];
+    //       if (cuBQL::triangles::computeClosestPoint(*this,triangle,queryPoint))
+    //         this->triangleIdx = triangleIdx;
+    //       /*! the (possibly new?) max cut-off radius (squared, as
+    //           traversals operate on square distances!) */
+    //       return this->sqrDist;
+    //     };
+    //   // careful: traversals operate on the SQUARE radii
+    //   const double maxQueryRadiusDistance
+    //     = maxQueryRadius * maxQueryRadius;
+    //   cuBQL::shrinkingRadiusQuery::forEachPrim
+    //     (/* what we want to execute for each candidate: */perPrimitiveCode,
+    //      /* what we're querying into*/bvh,
+    //      /* where we're querying */queryPoint,
+    //      /* initial maximum search radius */maxQueryRadiusDistance
+    //      );
+    // }
     
   } // ::cuBQL::triangles
 } // ::cuBQL
