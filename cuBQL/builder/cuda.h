@@ -61,7 +61,13 @@ namespace cuBQL {
      cudaSetDevice() to the given GPU - async memory gets allocated on
      the GPU to which the given stream passed to the builder is
      associated. If you pass the default stream 0, your mallocs will
-     always happen on the first device! */
+     always happen on the first device! 
+    使用 cudaMallocAsync 分配内存的分配器。这可能比 cudaMalloc 快得多，
+    因为它不需要为每次 malloc 进行设备同步；但是要小心：要在给定的 GPU 上
+    分配内存，仅仅执行 cudaSetDevice() 到该 GPU 是不够的 - 异步内存会被分配到
+    传递给构建器的给定流所关联的 GPU 上。如果你传递默认流 0，你的 malloc 操作
+    总是会发生在第一个设备上！
+  */
   struct AsyncGpuMemoryResource final : GpuMemoryResource {
     AsyncGpuMemoryResource()
     {

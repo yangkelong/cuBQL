@@ -47,7 +47,11 @@ namespace cuBQL {
         these 6 calls should all agree; but in practice there's always
         some holes or double counting when rays going right through
         vertices or edges, so we just trace one ray in each direction
-        and take a majority vote. */
+        and take a majority vote. 
+        我们追踪 6 条射线 - 每个主轴方向一条 - 使用AxisAlignedRay 射线查询。理论上，
+        如果网格是闭合的，那么这 6 次调用应该都同意；但在实践中总是存在一些孔洞或
+        当射线正好穿过顶点或边时的重复计数，所以我们只是沿每个方向追踪一条射线并进行多数投票。
+      */
       int n0 = signedCrossingCount(bvh,getTriangle,AxisAlignedRay<0,-1>(queryPoint),dbg);
       int p0 = signedCrossingCount(bvh,getTriangle,AxisAlignedRay<0,+1>(queryPoint),dbg);
       int n1 = signedCrossingCount(bvh,getTriangle,AxisAlignedRay<1,-1>(queryPoint),dbg);

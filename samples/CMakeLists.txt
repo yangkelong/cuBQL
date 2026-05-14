@@ -63,8 +63,18 @@ endif()
 # intersects with one of the triangles of the surface mesh
 # ==================================================================
 if (CUBQL_HAVE_CUDA)
+  # TECIO for binary Tecplot output (used by sample04)
+  set(TECIO_ROOT "/home/yangkl/workspace/chimera/pkgs/tecio")
+  find_library(TECIO_LIB tecio PATHS "${TECIO_ROOT}/bin" NO_DEFAULT_PATH)
+  if(NOT TECIO_LIB)
+    message(WARNING "TECIO library not found at ${TECIO_ROOT}/bin; sample04 will not output binary plt files")
+  endif()
+
   add_executable(sample04_boxOverlapsOrInsideSurfaceMesh
     s04_boxOverlapsOrInsideSurfaceMesh/boxOverlapsOrInsideSurfaceMesh.cu
+    )
+  target_include_directories(sample04_boxOverlapsOrInsideSurfaceMesh PRIVATE
+    "${TECIO_ROOT}/include"
     )
   target_link_libraries(sample04_boxOverlapsOrInsideSurfaceMesh
     # the cuda-side builders for float3 data
@@ -72,6 +82,10 @@ if (CUBQL_HAVE_CUDA)
     # common samples stuff
     cuBQL_samples_common
     )
+  if(TECIO_LIB)
+    target_link_libraries(sample04_boxOverlapsOrInsideSurfaceMesh "${TECIO_LIB}")
+    target_compile_definitions(sample04_boxOverlapsOrInsideSurfaceMesh PRIVATE CUBQL_HAVE_TECIO=1)
+  endif()
 endif()
 
 

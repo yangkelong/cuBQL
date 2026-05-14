@@ -23,6 +23,20 @@ namespace cuBQL {
 
       with the returned int being either CUBQL_TERMINATE_TRAVERSAL or
       CUBQL_CONTINUE_TRAVERSAL
+
+        此查询找到给定固定（即从不改变）轴对齐笛卡尔盒内的所有图元，
+        并为每个这样的图元调用提供的回调 lambda 函数。提供的 lambda 
+        可以对提供的图元进行任何操作，并应报告以下之一：
+        CUBQL_TERMINATE_TRAVERSAL（在这种情况下遍历将立即终止），
+        或 CUBQL_CONTINUE_TRAVERSAL（在这种情况下遍历将继续到盒内
+        下一个相应的图元，如果存在的话）。
+      
+        对于此"为每个图元"变体，lambda 应具有以下签名：
+      
+        [](int primID)->int
+
+        返回的 int 为 CUBQL_TERMINATE_TRAVERSAL 或
+        CUBQL_CONTINUE_TRAVERSAL 之一
     */
     template<typename T, int D, typename Lambda>
     inline __cubql_both
