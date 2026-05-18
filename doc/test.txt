@@ -1,0 +1,121 @@
+
+
+
+yangkl@7920-2:~/workspace/binary-trees/bvh/cuBQL/build$ ./sample08_optixTest 
+========================================
+OptiX GAS Build Benchmark
+========================================
+GASes:       16000
+Prims/GAS:   5000
+Total prims: 80M
+Generating 16000 random box arrays on device...
+Done.
+Warmup...
+  Single GAS tempSize:   382976 bytes
+  Single GAS outputSize: 188800 bytes
+  16000 GAS total output: 3.0208 GB
+Done.
+Building 16000 GASes...
+========================================
+OptiX GAS Build Results
+========================================
+Total time:      1733.69 ms
+Per GAS:         0.108355 ms
+Per prim:        0.0216711 us
+Total retained:  3.0208 GB
+========================================
+yangkl@7920-2:~/workspace/binary-trees/bvh/cuBQL/build$ ./sample08_optixTest 
+========================================
+OptiX GAS Build Benchmark
+========================================
+GASes:       16000
+Prims/GAS:   5000
+Total prims: 80M
+Generating 16000 random box arrays on device...
+Done.
+Warmup...
+  Single GAS tempSize:   382976 bytes
+  Single GAS outputSize: 188800 bytes
+  16000 GAS total output: 3.0208 GB
+Done.
+Building 16000 GASes...
+========================================
+OptiX GAS Build Results
+========================================
+Total time:      1731.05 ms
+Per GAS:         0.108191 ms
+Per prim:        0.0216381 us
+Total retained:  3.0208 GB
+========================================
+yangkl@7920-2:~/workspace/binary-trees/bvh/cuBQL/build$ ./sample08_optixTest 
+========================================
+OptiX GAS Build Benchmark
+========================================
+GASes:       16000
+Prims/GAS:   5000
+Total prims: 80M
+Generating 16000 random box arrays on device...
+Done.
+Warmup...
+  Single GAS tempSize:   382976 bytes
+  Single GAS outputSize: 188800 bytes
+  16000 GAS total output: 3.0208 GB
+Done.
+Building 16000 GASes...
+========================================
+OptiX GAS Build Results
+========================================
+Total time:      2668.37 ms
+Per GAS:         0.166773 ms
+Per prim:        0.0333547 us
+Total retained:  3.0208 GB
+========================================
+yangkl@7920-2:~/workspace/binary-trees/bvh/cuBQL/build$ ./sample08_optixTest 
+========================================
+OptiX GAS Build Benchmark
+========================================
+GASes:       16000
+Prims/GAS:   5000
+Total prims: 80M
+Generating 16000 random box arrays on device...
+Done.
+Warmup...
+  Single GAS tempSize:   382976 bytes
+  Single GAS outputSize: 188800 bytes
+  16000 GAS total output: 3.0208 GB
+Done.
+Building 16000 GASes...
+========================================
+OptiX GAS Build Results
+========================================
+Total time:      2667.45 ms
+Per GAS:         0.166715 ms
+Per prim:        0.0333431 us
+Total retained:  3.0208 GB
+========================================
+yangkl@7920-2:~/workspace/binary-trees/bvh/cuBQL/build$ ./sample08_optixTest 
+========================================
+OptiX GAS Build Benchmark
+========================================
+GASes:       16000
+Prims/GAS:   5000
+Total prims: 80M
+Generating 16000 random box arrays on device...
+Done.
+Warmup...
+  Single GAS tempSize:   382976 bytes
+  Single GAS outputSize: 188800 bytes
+  16000 GAS total output: 3.0208 GB
+Done.
+Building 16000 GASes...
+========================================
+OptiX GAS Build Results
+========================================
+Total time:      2664.27 ms
+Per GAS:         0.166517 ms
+Per prim:        0.0333034 us
+Total retained:  3.0208 GB
+========================================
+
+
+

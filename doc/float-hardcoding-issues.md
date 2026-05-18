@@ -39,9 +39,9 @@
 
 | 严重程度 | 行号 | 问题描述 |
 |---------|------|---------|
-| 🔴 | **31, 38, 45, 52** | `queryBox` 参数硬编码为 `box3f`（即 `box_t<float,3>`）。传入 `BinaryBVH<double,3>` 时，查询框类型不匹配 |
-| 🔴 | **69-70** | **模板参数为 `T, D`，但遍历栈使用 `bvh3f::node_t::Admin`。传入 `BinaryBVH<double,3>` 或 `BinaryBVH<int,2>` 时内存布局完全不同，会导致越界访问** |
-| 🔴 | **90-91** | `bvh3f::node_t n0` / `n1`。同上，节点类型硬编码为 float |
+| 🟢 | **31, 38, 45, 52** | ~~`queryBox` 参数硬编码为 `box3f`~~ ✅ **已修复**：改为 `box_t<T,D>` |
+| 🟢 | **69-70** | ~~遍历栈使用 `bvh3f::node_t::Admin`~~ ✅ **已修复**：改为 `typename BinaryBVH<T,D>::node_t::Admin` |
+| 🟢 | **90-91** | ~~`bvh3f::node_t n0` / `n1`~~ ✅ **已修复**：改为 `auto` |
 
 ### 1.4 rayQueries.h — 射线查询
 

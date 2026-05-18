@@ -206,6 +206,14 @@ namespace cuBQL {
              any_less_than(other.upper,this->lower));
   }
   
+  /*! check if a point is inside (or on the boundary of) a box */
+  template<typename T, int D> inline __cubql_both
+  bool contains(const box_t<T,D> &box, const vec_t<T,D> &point)
+  {
+    return !(any_less_than(point, box.lower) ||
+             any_less_than(box.upper, point));
+  }
+
   template<typename T, int D> inline __cubql_both
   typename dot_result_t<T>::type sqrDistance(box_t<T,D> box, vec_t<T,D> point)
   {

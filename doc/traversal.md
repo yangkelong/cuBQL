@@ -1,5 +1,36 @@
 # traversal/ — BVH 遍历模板
 
+## 快速理解遍历流程（先看这个）
+
+在 cuBQL 里，典型用法是：**用户先写一个 CUDA 核函数**，然后在核函数内部调用某个查询模板的 `::forEachPrim(...)`（例如 `fixedRadiusQuery::forEachPrim`、`fixedBoxQuery::forEachPrim`、`rayQuery::forEachPrim`）。
+
+可把过程理解为 4 步：
+
+1. 每个线程准备自己的查询参数（例如 query 点、query 半径、query box、ray）。
+2. 线程调用 `::forEachPrim(...)`，把 BVH、查询参数、以及用户 lambda 传进去。
+3. 遍历模板负责走 BVH：做节点裁剪、压栈/出栈、定位命中的叶节点。
+4. 对叶节点中的候选图元逐个回调你的 lambda；lambda 返回 `CUBQL_CONTINUE_TRAVERSAL` 或 `CUBQL_TERMINATE_TRAVERSAL` 来控制是否继续。
+
+最小调用形态（示意）：
+
+```cpp
+__global__ void queryKernel(/* ... */)
+{
+  // 1) 构造当前线程的查询参数
+  // 2) 调用遍历模板
+  QueryNamespace::forEachPrim(
+    [&](uint32_t primID) -> int {
+      // 3) 用户自定义 per-prim 逻辑
+      //    返回 CONTINUE 或 TERMINATE
+      return CUBQL_CONTINUE_TRAVERSAL;
+    },
+    bvh,
+    queryArg0, queryArg1 /* ... */);
+}
+```
+
+换句话说：`forEachPrim` 是对“BVH 遍历细节”的封装层，你只需要实现“每命中一个图元要做什么”。
+
 该目录提供 BVH 的通用遍历模板（traversal template），是 cuBQL 查询系统的核心基础设施。所有遍历模板都采用**回调驱动（callback-driven）**设计：用户提供一个 lambda 函数，遍历模板负责遍历 BVH 并在遇到候选图元/叶节点时调用该 lambda。
 
 ---
@@ -123,11 +154,11 @@ int perLeafLambda(const uint32_t *primIDs, size_t numPrims);  // 返回 TERMINAT
 namespace cuBQL::fixedBoxQuery {
   template<typename T, int D, typename Lambda>
   void forEachPrim(Lambda lambda, const BinaryBVH<T,D> bvh,
-                   const box3f queryBox, bool dbg=false);
+                   const box_t<T,D> queryBox, bool dbg=false);
 
   template<typename T, int D, typename Lambda>
   void forEachLeaf(Lambda lambda, const BinaryBVH<T,D> bvh,
-                   const box3f queryBox, bool dbg=false);
+                   const box_t<T,D> queryBox, bool dbg=false);
 
   // WideBVH 重载版本（同上，支持 WideBVH<T,D,W>）
 }
@@ -150,7 +181,45 @@ int perLeafLambda(const uint32_t *primIDs, size_t numPrims);  // 返回 TERMINAT
 
 ---
 
-## 5. rayQueries.h
+## 5. fixedPointQuery.h
+
+**固定点查询** — 查找包含给定空间点的所有图元/叶节点。
+
+### 核心函数
+
+```cpp
+namespace cuBQL::fixedPointQuery {
+  template<typename T, int D, typename Lambda>
+  void forEachPrim(Lambda lambda, const BinaryBVH<T,D> bvh,
+                   const vec_t<T,D> queryPoint, bool dbg=false);
+
+  template<typename T, int D, typename Lambda>
+  void forEachLeaf(Lambda lambda, const BinaryBVH<T,D> bvh,
+                   const vec_t<T,D> queryPoint, bool dbg=false);
+
+  // WideBVH 重载版本（同上，支持 WideBVH<T,D,W>）
+}
+```
+
+### 与 fixedBoxQuery 的区别
+
+| 特性 | fixedBoxQuery | fixedPointQuery |
+|------|---------------|-----------------|
+| **查询对象** | `box_t<T,D>`（包围盒） | `vec_t<T,D>`（点） |
+| **判断条件** | `queryBox.overlaps(node.bounds)` | `contains(node.bounds, queryPoint)` |
+| **语义** | 盒与节点有交集 | 点落在节点内部 |
+
+### 适用场景
+
+| 查询类型 | 说明 |
+|---------|------|
+| **点包含检测** | 判断某点位于哪些图元内部 |
+| **空间采样** | 沿网格采样点，收集所在图元 |
+| **碰撞检测** | 检测粒子/点是否进入某区域 |
+
+---
+
+## 6. rayQueries.h
 
 **射线查询** — 沿射线遍历 BVH，检测与射线路径相交的图元/叶节点。
 

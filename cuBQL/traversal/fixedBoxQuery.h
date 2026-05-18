@@ -24,46 +24,46 @@ namespace cuBQL {
       with the returned int being either CUBQL_TERMINATE_TRAVERSAL or
       CUBQL_CONTINUE_TRAVERSAL
 
-        此查询找到给定固定（即从不改变）轴对齐笛卡尔盒内的所有图元，
-        并为每个这样的图元调用提供的回调 lambda 函数。提供的 lambda 
-        可以对提供的图元进行任何操作，并应报告以下之一：
-        CUBQL_TERMINATE_TRAVERSAL（在这种情况下遍历将立即终止），
-        或 CUBQL_CONTINUE_TRAVERSAL（在这种情况下遍历将继续到盒内
-        下一个相应的图元，如果存在的话）。
-      
-        对于此"为每个图元"变体，lambda 应具有以下签名：
-      
-        [](int primID)->int
+      此查询找到给定固定（即从不改变）轴对齐笛卡尔盒内的所有图元，
+      并为每个这样的图元调用提供的回调 lambda 函数。提供的 lambda 
+      可以对提供的图元进行任何操作，并应报告以下之一：
+      CUBQL_TERMINATE_TRAVERSAL（在这种情况下遍历将立即终止），
+      或 CUBQL_CONTINUE_TRAVERSAL（在这种情况下遍历将继续到盒内
+      下一个相应的图元，如果存在的话）。
+    
+      对于此"为每个图元"变体，lambda 应具有以下签名：
+    
+      [](int primID)->int
 
-        返回的 int 为 CUBQL_TERMINATE_TRAVERSAL 或
-        CUBQL_CONTINUE_TRAVERSAL 之一
+      返回的 int 为 CUBQL_TERMINATE_TRAVERSAL 或
+      CUBQL_CONTINUE_TRAVERSAL 之一
     */
     template<typename T, int D, typename Lambda>
     inline __cubql_both
     void forEachPrim(const Lambda &lambdaToCallOnEachPrim,
                      const BinaryBVH<T,D> bvh,
-                     const box3f queryBox,
+                     const box_t<T,D> queryBox,
                      bool dbg=false);
   
     template<typename T, int D, typename Lambda>
     inline __cubql_both
     void forEachLeaf(const Lambda &lambdaToCallOnEachPrim,
                      const BinaryBVH<T,D> bvh,
-                     const box3f queryBox,
+                     const box_t<T,D> queryBox,
                      bool dbg=false);
   
     template<typename T, int D, int W, typename Lambda>
     inline __cubql_both
     void forEachPrim(const Lambda &lambdaToCallOnEachPrim,
                      const WideBVH<T,D,W> bvh,
-                     const box3f queryBox,
+                     const box_t<T,D> queryBox,
                      bool dbg=false);
   
     template<typename T, int D, int W, typename Lambda>
     inline __cubql_both
     void forEachLeaf(const Lambda &lambdaToCallOnEachPrim,
                      const WideBVH<T,D,W> bvh,
-                     const box3f queryBox,
+                     const box_t<T,D> queryBox,
                      bool dbg=false);
   
 
@@ -77,11 +77,11 @@ namespace cuBQL {
     inline __cubql_both
     void forEachLeaf(const Lambda &lambdaToCallOnEachLeaf,
                      const BinaryBVH<T,D> bvh,
-                     const box3f queryBox,
+                     const box_t<T,D> queryBox,
                      bool dbg)
     {
-      bvh3f::node_t::Admin traversalStack[64], *stackPtr = traversalStack;
-      bvh3f::node_t::Admin node = bvh.nodes[0].admin;
+      typename BinaryBVH<T,D>::node_t::Admin traversalStack[64], *stackPtr = traversalStack;
+      typename BinaryBVH<T,D>::node_t::Admin node = bvh.nodes[0].admin;
       // ------------------------------------------------------------------
       // traverse until there's nothing left to traverse:
       // ------------------------------------------------------------------
@@ -101,8 +101,8 @@ namespace cuBQL {
 
           uint32_t n0Idx = (uint32_t)node.offset+0;
           uint32_t n1Idx = (uint32_t)node.offset+1;
-          bvh3f::node_t n0 = bvh.nodes[n0Idx];
-          bvh3f::node_t n1 = bvh.nodes[n1Idx];
+          auto n0 = bvh.nodes[n0Idx];
+          auto n1 = bvh.nodes[n1Idx];
           bool o0 = queryBox.overlaps(n0.bounds);
           bool o1 = queryBox.overlaps(n1.bounds);
 
@@ -157,7 +157,7 @@ namespace cuBQL {
     inline __cubql_both
     void forEachPrim(const Lambda &lambdaToCallOnEachPrim,
                      const BinaryBVH<T,D> bvh,
-                     const box3f queryBox,
+                     const box_t<T,D> queryBox,
                      bool dbg)
     {
       auto leafCode = [&lambdaToCallOnEachPrim]
@@ -178,7 +178,7 @@ namespace cuBQL {
     inline __cubql_both
     void forEachLeaf(const Lambda &lambdaToCallOnEachLeaf,
                      const WideBVH<T,D,W> bvh,
-                     const box3f queryBox,
+                     const box_t<T,D> queryBox,
                      bool dbg)
     {
       struct StackEntry {
@@ -279,7 +279,7 @@ namespace cuBQL {
     inline __cubql_both
     void forEachPrim(const Lambda &lambdaToCallOnEachPrim,
                      const WideBVH<T,D,W> bvh,
-                     const box3f queryBox,
+                     const box_t<T,D> queryBox,
                      bool dbg)
     {
       auto leafCode = [&lambdaToCallOnEachPrim]

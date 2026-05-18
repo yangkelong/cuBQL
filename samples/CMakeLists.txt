@@ -16,6 +16,11 @@ add_subdirectory(s01_closestPoint_points_cpu)
 add_subdirectory(s01_closestPoint_points_gpu)
 
 # ==================================================================
+# benchmark: multi-stream BVH build test
+# ==================================================================
+add_subdirectory(s08_mul_stream_test)
+
+# ==================================================================
 # sample that performs gpu-side closest-point queries between sets of
 # float3 points
 # ==================================================================
@@ -151,7 +156,6 @@ if (CUBQL_HAVE_CUDA)
     VISIBILITY_INLINES_HIDDEN ON
   )
 endif()
-
 
 
 
